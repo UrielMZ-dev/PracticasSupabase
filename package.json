@@ -1,0 +1,9 @@
+{
+  "name": "dashboard-administrativo-comercial",
+  "version": "1.0.0",
+  "description": "Dashboard administrativo comercial con Electron y Supabase",
+  "main": "main.js",
+  "scripts": { "start": "electron ." },
+  "dependencies": { "@supabase/supabase-js": "^2.57.0", "chart.js": "^4.5.0", "dotenv": "^16.6.1" },
+  "devDependencies": { "electron": "^37.2.0" }
+}

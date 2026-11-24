@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co;">
+  <title>Dashboard Comercial</title>
+  <link rel="stylesheet" href="src/styles.css" />
+  <script src="./node_modules/@supabase/supabase-js/dist/umd/supabase.js" defer></script>
+  <script src="./node_modules/chart.js/dist/chart.umd.js" defer></script>
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard" aria-label="Dashboard Comercial"><span class="brand-mark">N</span><span><b>NEXO</b><small>GESTIÓN COMERCIAL</small></span></a>
+      <div class="nav-label">MENÚ PRINCIPAL</div>
+      <nav id="main-nav" aria-label="Navegación principal">
+        <a class="nav-link active" href="#dashboard" data-view="dashboard"><span>▦</span>Dashboard</a>
+        <a class="nav-link" href="#productos" data-view="productos"><span>▧</span>Productos</a>
+        <a class="nav-link" href="#clientes" data-view="clientes"><span>♙</span>Clientes</a>
+        <a class="nav-link" href="#ventas" data-view="ventas"><span>↗</span>Ventas</a>
+      </nav>
+      <div class="sidebar-footer"><span class="footer-dot"></span>Administración<br><small>Panel comercial</small></div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar">
+        <div><div class="eyebrow">GESTIÓN COMERCIAL</div><h1 id="page-title">Dashboard</h1></div>
+        <div class="top-actions"><div class="connection" id="connection-status"><span class="status-dot"></span><span>Conectando...</span></div><button class="button button-primary" id="refresh-button"><span>↻</span> Actualizar datos</button></div>
+      </header>
+      <section id="notice" class="notice" role="alert" hidden></section>
+      <div id="view-dashboard" class="view active">
+        <div class="welcome-row"><div><h2>Resumen general</h2><p>Indicadores actualizados desde tu base de datos.</p></div><span id="last-updated" class="muted"></span></div>
+        <section class="kpi-grid" aria-label="Indicadores">
+          <article class="kpi-card"><div class="kpi-heading"><span>Total de clientes</span><span class="kpi-icon indigo">♙</span></div><strong id="kpi-clients">—</strong><small>Clientes registrados</small></article>
+          <article class="kpi-card"><div class="kpi-heading"><span>Total de productos</span><span class="kpi-icon blue">▧</span></div><strong id="kpi-products">—</strong><small>En el catálogo</small></article>
+          <article class="kpi-card"><div class="kpi-heading"><span>Total de ventas</span><span class="kpi-icon green">↗</span></div><strong id="kpi-sales">—</strong><small>Operaciones registradas</small></article>
+          <article class="kpi-card"><div class="kpi-heading"><span>Ingresos acumulados</span><span class="kpi-icon amber">$</span></div><strong id="kpi-revenue">—</strong><small>Importe total vendido</small></article>
+        </section>
+        <section class="chart-grid">
+          <article class="panel chart-panel"><div class="panel-heading"><div><h3>Ventas por mes</h3><p>Ingresos agrupados por mes y año</p></div><span class="chart-tag">INGRESOS</span></div><div class="chart-wrap"><canvas id="monthly-chart" aria-label="Ventas por mes"></canvas></div></article>
+          <article class="panel chart-panel"><div class="panel-heading"><div><h3>Productos por categoría</h3><p>Distribución del catálogo</p></div><span class="chart-tag">CATÁLOGO</span></div><div class="chart-wrap"><canvas id="category-chart" aria-label="Productos por categoría"></canvas></div></article>
+          <article class="panel chart-panel chart-wide"><div class="panel-heading"><div><h3>Productos más vendidos</h3><p>Top 5 por unidades vendidas</p></div><span class="chart-tag">UNIDADES</span></div><div class="chart-wrap chart-wrap-wide"><canvas id="top-products-chart" aria-label="Productos más vendidos"></canvas></div></article>
+        </section>
+      </div>
+      <section id="view-productos" class="view">
+        <div class="section-heading"><div><h2>Productos</h2><p>Consulta y organiza el catálogo de productos.</p></div><span id="products-count" class="count-pill">0 registros</span></div>
+        <div class="panel table-panel"><div class="table-toolbar"><label class="search-field"><span>⌕</span><input id="product-search" type="search" placeholder="Buscar por nombre..." /></label><label class="sort-field">Ordenar por<select id="product-sort"><option value="default">Orden predeterminado</option><option value="price-asc">Precio: menor a mayor</option><option value="price-desc">Precio: mayor a menor</option><option value="stock-asc">Existencia: menor a mayor</option><option value="stock-desc">Existencia: mayor a menor</option></select></label></div><div class="table-scroll"><table><thead><tr><th>ID</th><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Existencia</th></tr></thead><tbody id="products-body"></tbody></table></div></div>
+      </section>
+      <section id="view-clientes" class="view">
+        <div class="section-heading"><div><h2>Clientes</h2><p>Todos los clientes registrados en tu sistema.</p></div><span id="clients-count" class="count-pill">0 registros</span></div>
+        <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>ID</th><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Fecha de registro</th></tr></thead><tbody id="clients-body"></tbody></table></div></div>
+      </section>
+      <section id="view-ventas" class="view">
+        <div class="section-heading"><div><h2>Ventas</h2><p>Detalle de operaciones realizadas.</p></div><span id="sales-count" class="count-pill">0 registros</span></div>
+        <div class="panel table-panel"><div class="table-toolbar"><div class="date-filters"><label>Fecha inicio<input id="date-start" type="date" /></label><label>Fecha fin<input id="date-end" type="date" /></label><button id="filter-sales" class="button button-primary">Filtrar</button><button id="clear-sales-filter" class="button button-light">Limpiar filtro</button></div></div><div class="table-scroll"><table><thead><tr><th>ID / Folio</th><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Cantidad</th><th>Importe</th></tr></thead><tbody id="sales-body"></tbody></table></div></div>
+      </section>
+      <footer class="page-footer">NEXO · Dashboard Administrativo Comercial</footer>
+    </main>
+  </div>
+</body>
+</html>
