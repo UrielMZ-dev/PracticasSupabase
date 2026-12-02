@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co;">
-  <title>Dashboard Comercial</title>
+  <title>NEXO · Gestión Comercial</title>
   <link rel="stylesheet" href="src/styles.css" />
   <script src="./node_modules/@supabase/supabase-js/dist/umd/supabase.js" defer></script>
   <script src="./node_modules/chart.js/dist/chart.umd.js" defer></script>
@@ -13,7 +13,10 @@
 <body>
   <div class="app-shell">
     <aside class="sidebar">
-      <a class="brand" href="#dashboard" aria-label="Dashboard Comercial"><span class="brand-mark">N</span><span><b>NEXO</b><small>GESTIÓN COMERCIAL</small></span></a>
+      <a class="brand" href="#dashboard" aria-label="Dashboard Comercial">
+        <span class="brand-mark">N</span>
+        <span><b>NEXO</b><small>GESTIÓN COMERCIAL</small></span>
+      </a>
       <div class="nav-label">MENÚ PRINCIPAL</div>
       <nav id="main-nav" aria-label="Navegación principal">
         <a class="nav-link active" href="#dashboard" data-view="dashboard"><span>▦</span>Dashboard</a>
@@ -21,52 +24,139 @@
         <a class="nav-link" href="#clientes" data-view="clientes"><span>♙</span>Clientes</a>
         <a class="nav-link" href="#ventas" data-view="ventas"><span>↗</span>Ventas</a>
       </nav>
-      <div class="sidebar-footer"><span class="footer-dot"></span>Administración<br><small>Panel comercial</small></div>
+      <div class="sidebar-footer">
+        <span class="footer-dot"></span>Administración<br><small>Sistema comercial v2.0</small>
+      </div>
     </aside>
+
     <main class="main-content">
       <header class="topbar">
-        <div><div class="eyebrow">GESTIÓN COMERCIAL</div><h1 id="page-title">Dashboard</h1></div>
-        <div class="top-actions"><div class="connection" id="connection-status"><span class="status-dot"></span><span>Conectando...</span></div><button class="button button-primary" id="refresh-button"><span>↻</span> Actualizar datos</button></div>
+        <div>
+          <nav class="breadcrumb" aria-label="Ruta de ubicación">
+            <a href="#dashboard" data-quick-view="dashboard">NEXO</a>
+            <span>/</span>
+            <span id="breadcrumb-current">Dashboard</span>
+          </nav>
+          <h1 id="page-title">Dashboard</h1>
+        </div>
+        <div class="top-actions">
+          <div class="connection" id="connection-status"><span class="status-dot"></span><span>Conectando...</span></div>
+          <button class="button button-primary" id="refresh-button"><span>↻</span> Actualizar datos</button>
+        </div>
       </header>
+
       <section id="notice" class="notice" role="alert" hidden></section>
 
       <!-- VISTA DASHBOARD -->
       <div id="view-dashboard" class="view active">
-        <div class="welcome-row"><div><h2>Resumen general</h2><p>Indicadores actualizados desde tu base de datos.</p></div><span id="last-updated" class="muted"></span></div>
-        <section class="kpi-grid" aria-label="Indicadores">
-          <article class="kpi-card"><div class="kpi-heading"><span>Total de clientes</span><span class="kpi-icon indigo">♙</span></div><strong id="kpi-clients">—</strong><small>Clientes registrados</small></article>
-          <article class="kpi-card"><div class="kpi-heading"><span>Total de productos</span><span class="kpi-icon blue">▧</span></div><strong id="kpi-products">—</strong><small>En el catálogo</small></article>
-          <article class="kpi-card"><div class="kpi-heading"><span>Total de ventas</span><span class="kpi-icon green">↗</span></div><strong id="kpi-sales">—</strong><small>Operaciones registradas</small></article>
-          <article class="kpi-card"><div class="kpi-heading"><span>Ingresos acumulados</span><span class="kpi-icon amber">$</span></div><strong id="kpi-revenue">—</strong><small>Importe total vendido</small></article>
+        <div class="welcome-row">
+          <div>
+            <h2>Resumen general</h2>
+            <p>Indicadores comerciales sincronizados en tiempo real con Supabase.</p>
+          </div>
+          <span id="last-updated" class="muted"></span>
+        </div>
+
+        <!-- Accesos rápidos UX -->
+        <section class="quick-actions-bar" aria-label="Accesos rápidos">
+          <span class="quick-label">ACCIONES RÁPIDAS:</span>
+          <button type="button" class="button button-primary" data-quick-view="ventas" data-focus="sale-client"><span>＋</span> Registrar venta</button>
+          <button type="button" class="button button-light" data-quick-view="productos" data-focus="product-name"><span>＋</span> Nuevo producto</button>
+          <button type="button" class="button button-light" data-quick-view="clientes" data-focus="client-name"><span>＋</span> Nuevo cliente</button>
         </section>
+
+        <!-- KPIs con jerarquía visual -->
+        <section class="kpi-grid" aria-label="Indicadores">
+          <article class="kpi-card kpi-featured">
+            <div class="kpi-heading"><span>Ingresos acumulados</span><span class="kpi-icon amber">$</span></div>
+            <strong id="kpi-revenue">—</strong>
+            <small>Importe total vendido</small>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-heading"><span>Total de ventas</span><span class="kpi-icon green">↗</span></div>
+            <strong id="kpi-sales">—</strong>
+            <small>Operaciones registradas</small>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-heading"><span>Total de productos</span><span class="kpi-icon blue">▧</span></div>
+            <strong id="kpi-products">—</strong>
+            <small>En el catálogo activo</small>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-heading"><span>Total de clientes</span><span class="kpi-icon indigo">♙</span></div>
+            <strong id="kpi-clients">—</strong>
+            <small>Clientes registrados</small>
+          </article>
+        </section>
+
         <section class="chart-grid">
-          <article class="panel chart-panel"><div class="panel-heading"><div><h3>Ventas por mes</h3><p>Ingresos agrupados por mes y año</p></div><span class="chart-tag">INGRESOS</span></div><div class="chart-wrap"><canvas id="monthly-chart" aria-label="Ventas por mes"></canvas></div></article>
-          <article class="panel chart-panel"><div class="panel-heading"><div><h3>Productos por categoría</h3><p>Distribución del catálogo</p></div><span class="chart-tag">CATÁLOGO</span></div><div class="chart-wrap"><canvas id="category-chart" aria-label="Productos por categoría"></canvas></div></article>
-          <article class="panel chart-panel chart-wide"><div class="panel-heading"><div><h3>Productos más vendidos</h3><p>Top 5 por unidades vendidas</p></div><span class="chart-tag">UNIDADES</span></div><div class="chart-wrap chart-wrap-wide"><canvas id="top-products-chart" aria-label="Productos más vendidos"></canvas></div></article>
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><h3>Ventas por mes</h3><p>Evolución de ingresos agrupados por periodo</p></div><span class="chart-tag">INGRESOS</span></div>
+            <div class="chart-wrap"><canvas id="monthly-chart" aria-label="Ventas por mes"></canvas></div>
+          </article>
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><h3>Productos por categoría</h3><p>Participación porcentual del catálogo</p></div><span class="chart-tag">CATÁLOGO</span></div>
+            <div class="chart-wrap"><canvas id="category-chart" aria-label="Productos por categoría"></canvas></div>
+          </article>
+          <article class="panel chart-panel chart-wide">
+            <div class="panel-heading"><div><h3>Productos más vendidos</h3><p>Top 5 artículos con mayor volumen de unidades desplazadas</p></div><span class="chart-tag">UNIDADES</span></div>
+            <div class="chart-wrap chart-wrap-wide"><canvas id="top-products-chart" aria-label="Productos más vendidos"></canvas></div>
+          </article>
         </section>
       </div>
 
-      <!-- VISTA PRODUCTOS (CRUD) -->
+      <!-- VISTA PRODUCTOS -->
       <section id="view-productos" class="view">
-        <div class="section-heading"><div><h2>Productos</h2><p>Administra, consulta y organiza el catálogo de productos.</p></div><span id="products-count" class="count-pill">0 registros</span></div>
+        <div class="section-heading">
+          <div><h2>Catálogo de Productos</h2><p>Registra, edita y controla las existencias disponibles en inventario.</p></div>
+          <span id="products-count" class="count-pill">0 registros</span>
+        </div>
+
         <div class="panel form-panel">
-          <div class="panel-heading"><h3 id="product-form-title">Registrar nuevo producto</h3></div>
+          <div class="panel-heading">
+            <div><h3 id="product-form-title">Registrar nuevo producto</h3><p>Los campos marcados con <span class="req-mark">*</span> son obligatorios.</p></div>
+          </div>
           <form id="product-form" class="crud-form" novalidate>
             <input type="hidden" id="product-id" />
-            <label>Nombre *<input id="product-name" type="text" placeholder="Ej. Teclado Mecánico" required /></label>
-            <label>Categoría *<input id="product-category" type="text" placeholder="Ej. Periféricos" required /></label>
-            <label>Precio ($) *<input id="product-price" type="number" step="0.01" min="0.01" placeholder="0.00" required /></label>
-            <label>Existencia *<input id="product-stock" type="number" step="1" min="0" placeholder="0" required /></label>
+            <div class="field-group">
+              <label for="product-name">Nombre del producto <span class="req-mark">*</span></label>
+              <input id="product-name" type="text" placeholder="Ej. Monitor Gamer 27&quot;" required />
+              <small class="field-error" id="err-product-name" hidden></small>
+            </div>
+            <div class="field-group">
+              <label for="product-category">Categoría <span class="req-mark">*</span></label>
+              <input id="product-category" type="text" placeholder="Ej. Monitores" required />
+              <small class="field-error" id="err-product-category" hidden></small>
+            </div>
+            <div class="field-group">
+              <label for="product-price">Precio unitario ($) <span class="req-mark">*</span></label>
+              <input id="product-price" type="number" step="0.01" min="0.01" placeholder="0.00" required />
+              <small class="field-error" id="err-product-price" hidden></small>
+            </div>
+            <div class="field-group">
+              <label for="product-stock">Existencia inicial <span class="req-mark">*</span></label>
+              <input id="product-stock" type="number" step="1" min="0" placeholder="0" required />
+              <small class="field-error" id="err-product-stock" hidden></small>
+            </div>
             <div class="form-actions">
               <button type="submit" id="product-submit-btn" class="button button-primary">Guardar producto</button>
-              <button type="button" id="product-cancel-btn" class="button button-light" hidden>Cancelar edición</button>
+              <button type="button" id="product-cancel-btn" class="button button-light" hidden>Cancelar</button>
             </div>
           </form>
         </div>
+
         <div class="panel table-panel">
           <div class="table-toolbar">
-            <label class="search-field"><span>⌕</span><input id="product-search" type="search" placeholder="Buscar por nombre..." /></label>
-            <label class="sort-field">Ordenar por<select id="product-sort"><option value="default">Orden predeterminado</option><option value="price-asc">Precio: menor a mayor</option><option value="price-desc">Precio: mayor a menor</option><option value="stock-asc">Existencia: menor a mayor</option><option value="stock-desc">Existencia: mayor a menor</option></select></label>
+            <label class="search-field"><span>⌕</span><input id="product-search" type="search" placeholder="Buscar producto por nombre o categoría..." /></label>
+            <label class="sort-field">Ordenar por
+              <select id="product-sort">
+                <option value="default">Orden predeterminado</option>
+                <option value="price-asc">Precio: menor a mayor</option>
+                <option value="price-desc">Precio: mayor a menor</option>
+                <option value="stock-asc">Existencia: menor a mayor</option>
+                <option value="stock-desc">Existencia: mayor a menor</option>
+              </select>
+            </label>
           </div>
           <div class="table-scroll">
             <table>
@@ -77,25 +167,44 @@
         </div>
       </section>
 
-      <!-- VISTA CLIENTES (CRUD) -->
+      <!-- VISTA CLIENTES -->
       <section id="view-clientes" class="view">
-        <div class="section-heading"><div><h2>Clientes</h2><p>Administra los clientes registrados en tu sistema.</p></div><span id="clients-count" class="count-pill">0 registros</span></div>
+        <div class="section-heading">
+          <div><h2>Directorio de Clientes</h2><p>Administra la cartera de clientes registrados en el sistema.</p></div>
+          <span id="clients-count" class="count-pill">0 registros</span>
+        </div>
+
         <div class="panel form-panel">
-          <div class="panel-heading"><h3 id="client-form-title">Registrar nuevo cliente</h3></div>
+          <div class="panel-heading">
+            <div><h3 id="client-form-title">Registrar nuevo cliente</h3><p>Los campos marcados con <span class="req-mark">*</span> son obligatorios.</p></div>
+          </div>
           <form id="client-form" class="crud-form" novalidate>
             <input type="hidden" id="client-id" />
-            <label>Nombre completo *<input id="client-name" type="text" placeholder="Ej. Ana López" required /></label>
-            <label>Correo electrónico *<input id="client-email" type="email" placeholder="cliente@dominio.com" required /></label>
-            <label>Teléfono<input id="client-phone" type="tel" placeholder="Ej. 7711234567" /></label>
+            <div class="field-group">
+              <label for="client-name">Nombre completo <span class="req-mark">*</span></label>
+              <input id="client-name" type="text" placeholder="Ej. Carlos Ruiz" required />
+              <small class="field-error" id="err-client-name" hidden></small>
+            </div>
+            <div class="field-group">
+              <label for="client-email">Correo electrónico <span class="req-mark">*</span></label>
+              <input id="client-email" type="email" placeholder="cliente@dominio.com" required />
+              <small class="field-error" id="err-client-email" hidden></small>
+            </div>
+            <div class="field-group">
+              <label for="client-phone">Teléfono <span class="opt-mark">(Opcional)</span></label>
+              <input id="client-phone" type="tel" placeholder="Ej. 7711234567" />
+              <small class="field-error" id="err-client-phone" hidden></small>
+            </div>
             <div class="form-actions">
               <button type="submit" id="client-submit-btn" class="button button-primary">Guardar cliente</button>
-              <button type="button" id="client-cancel-btn" class="button button-light" hidden>Cancelar edición</button>
+              <button type="button" id="client-cancel-btn" class="button button-light" hidden>Cancelar</button>
             </div>
           </form>
         </div>
+
         <div class="panel table-panel">
           <div class="table-toolbar">
-            <label class="search-field"><span>⌕</span><input id="client-search" type="search" placeholder="Buscar cliente por nombre o correo..." /></label>
+            <label class="search-field"><span>⌕</span><input id="client-search" type="search" placeholder="Buscar cliente por nombre, correo o teléfono..." /></label>
           </div>
           <div class="table-scroll">
             <table>
@@ -106,37 +215,58 @@
         </div>
       </section>
 
-      <!-- VISTA VENTAS (PROCEDIMIENTO ALMACENADO RPC) -->
+      <!-- VISTA VENTAS -->
       <section id="view-ventas" class="view">
-        <div class="section-heading"><div><h2>Ventas</h2><p>Registra nuevas ventas vía procedimiento almacenado y consulta el historial.</p></div><span id="sales-count" class="count-pill">0 registros</span></div>
+        <div class="section-heading">
+          <div><h2>Registro e Historial de Ventas</h2><p>Ejecuta ventas transaccionales con descuento automático de inventario.</p></div>
+          <span id="sales-count" class="count-pill">0 registros</span>
+        </div>
+
         <div class="panel form-panel">
-          <div class="panel-heading"><h3>Registrar nueva venta</h3><span class="chart-tag">RPC POSTGRESQL</span></div>
+          <div class="panel-heading">
+            <div><h3>Registrar nueva venta</h3><p>Selecciona cliente, producto y cantidad disponible.</p></div>
+            <span class="chart-tag">RPC TRANSACCIONAL</span>
+          </div>
           <form id="sale-form" class="crud-form" novalidate>
-            <label>Cliente *
+            <div class="field-group">
+              <label for="sale-client">Cliente <span class="req-mark">*</span></label>
               <select id="sale-client" required>
                 <option value="">Selecciona un cliente...</option>
               </select>
-            </label>
-            <label>Producto *
+              <small class="field-error" id="err-sale-client" hidden></small>
+            </div>
+            <div class="field-group">
+              <label for="sale-product">Producto <span class="req-mark">*</span></label>
               <select id="sale-product" required>
                 <option value="">Selecciona un producto...</option>
               </select>
-            </label>
-            <label>Cantidad *
+              <small class="field-error" id="err-sale-product" hidden></small>
+            </div>
+            <div class="field-group">
+              <label for="sale-quantity">Cantidad <span class="req-mark">*</span></label>
               <input id="sale-quantity" type="number" step="1" min="1" value="1" required />
-            </label>
+              <small class="field-error" id="err-sale-quantity" hidden></small>
+            </div>
             <div class="sale-summary">
               <div><small>Precio unitario</small><strong id="sale-unit-price">$0.00</strong></div>
               <div><small>Disponible</small><strong id="sale-available-stock">0 uds.</strong></div>
-              <div><small>Importe estimado</small><strong id="sale-estimated-total">$0.00</strong></div>
+              <div class="summary-total"><small>Importe estimado</small><strong id="sale-estimated-total">$0.00</strong></div>
             </div>
             <div class="form-actions">
               <button type="submit" id="sale-submit-btn" class="button button-primary">Registrar venta</button>
             </div>
           </form>
         </div>
+
         <div class="panel table-panel">
-          <div class="table-toolbar"><div class="date-filters"><label>Fecha inicio<input id="date-start" type="date" /></label><label>Fecha fin<input id="date-end" type="date" /></label><button id="filter-sales" class="button button-primary">Filtrar</button><button id="clear-sales-filter" class="button button-light">Limpiar filtro</button></div></div>
+          <div class="table-toolbar">
+            <div class="date-filters">
+              <label>Fecha inicio<input id="date-start" type="date" /></label>
+              <label>Fecha fin<input id="date-end" type="date" /></label>
+              <button id="filter-sales" class="button button-primary">Filtrar</button>
+              <button id="clear-sales-filter" class="button button-light">Limpiar filtro</button>
+            </div>
+          </div>
           <div class="table-scroll">
             <table>
               <thead><tr><th>ID / Folio</th><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Cantidad</th><th>Importe</th></tr></thead>
@@ -146,8 +276,25 @@
         </div>
       </section>
 
-      <footer class="page-footer">NEXO · Dashboard Administrativo Comercial</footer>
+      <footer class="page-footer">NEXO · Sistema Administrativo Comercial</footer>
     </main>
+  </div>
+
+  <!-- MODAL PERSONALIZADO DE CONFIRMACIÓN (UX) -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-icon">!</span>
+        <div>
+          <h3 id="modal-title">Confirmar eliminación</h3>
+          <p id="modal-message">¿Estás seguro de eliminar este registro?</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="modal-cancel-btn" class="button button-light">Cancelar</button>
+        <button type="button" id="modal-confirm-btn" class="button button-danger-solid">Sí, eliminar</button>
+      </div>
+    </div>
   </div>
 </body>
 </html>
