@@ -1,6 +1,17 @@
 import { formatCurrency } from '../services/dataProcessor.js';
 
-/** Owns the three Chart.js instances and safely replaces them on refresh. */
+const PALETTE = {
+  primary: '#5865e8',
+  emerald: '#27a988',
+  amber: '#d99b34',
+  sky: '#3597d2',
+  rose: '#e15b78',
+  violet: '#8b5cf6',
+  grid: '#edf0f6',
+  text: '#64748b'
+};
+
+/** Owns the three Chart.js instances with unified NEXO styling. */
 export class ChartsManager {
   constructor() { this.instances = new Map(); }
 
@@ -14,19 +25,110 @@ export class ChartsManager {
 
   /** Renders the monthly revenue bar chart. */
   renderMonthly(items) {
-    this.draw('monthly-chart', { type: 'bar', data: { labels: items.map((x) => x.label), datasets: [{ label: 'Ingresos', data: items.map((x) => x.total), backgroundColor: '#5b67e8', borderRadius: 6, maxBarThickness: 38 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (context) => formatCurrency(context.raw) } } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: '#edf0f6' }, ticks: { callback: (value) => `$${Number(value).toLocaleString('es-MX')}` } } } } });
+    this.draw('monthly-chart', {
+      type: 'bar',
+      data: {
+        labels: items.map((x) => x.label),
+        datasets: [{
+          label: 'Ingresos mensuales',
+          data: items.map((x) => x.total),
+          backgroundColor: PALETTE.primary,
+          hoverBackgroundColor: '#4653d6',
+          borderRadius: 7,
+          maxBarThickness: 40
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#171b31',
+            padding: 10,
+            callbacks: { label: (ctx) => ` Ingresos: ${formatCurrency(ctx.raw)}` }
+          }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: PALETTE.text } },
+          y: {
+            beginAtZero: true,
+            grid: { color: PALETTE.grid },
+            ticks: { color: PALETTE.text, callback: (v) => `$${Number(v).toLocaleString('es-MX')}` }
+          }
+        }
+      }
+    });
   }
 
   /** Renders the category distribution doughnut chart. */
   renderCategories(items) {
-    this.draw('category-chart', { type: 'doughnut', data: { labels: items.map((x) => x.label), datasets: [{ data: items.map((x) => x.value), backgroundColor: ['#5b67e8', '#32b5a1', '#f2a541', '#e56d83', '#53a4e8', '#9470d3'], borderWidth: 3, borderColor: '#fff', hoverOffset: 7 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '64%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 18 } } } } });
+    this.draw('category-chart', {
+      type: 'doughnut',
+      data: {
+        labels: items.map((x) => x.label),
+        datasets: [{
+          data: items.map((x) => x.value),
+          backgroundColor: [PALETTE.primary, PALETTE.emerald, PALETTE.amber, PALETTE.sky, PALETTE.rose, PALETTE.violet],
+          borderWidth: 3,
+          borderColor: '#ffffff',
+          hoverOffset: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '64%',
+        plugins: {
+          legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16, color: PALETTE.text } },
+          tooltip: {
+            backgroundColor: '#171b31',
+            padding: 10,
+            callbacks: { label: (ctx) => ` ${ctx.label}: ${ctx.raw} producto(s)` }
+          }
+        }
+      }
+    });
   }
 
   /** Renders the horizontal top-five units sold chart. */
   renderTopProducts(items) {
-    this.draw('top-products-chart', { type: 'bar', data: { labels: items.map((x) => x.label), datasets: [{ label: 'Unidades', data: items.map((x) => x.value), backgroundColor: ['#5b67e8', '#7580ed', '#8d97f0', '#a7aff4', '#c0c6f7'], borderRadius: 5, barThickness: 22 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, grid: { color: '#edf0f6' }, ticks: { precision: 0 } }, y: { grid: { display: false } } } } });
+    this.draw('top-products-chart', {
+      type: 'bar',
+      data: {
+        labels: items.map((x) => x.label),
+        datasets: [{
+          label: 'Unidades vendidas',
+          data: items.map((x) => x.value),
+          backgroundColor: [PALETTE.emerald, '#34b896', '#52c7a8', '#76d5bc', '#9ce3d0'],
+          borderRadius: 6,
+          barThickness: 22
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#171b31',
+            padding: 10,
+            callbacks: { label: (ctx) => ` Vendidas: ${ctx.raw} unidades` }
+          }
+        },
+        scales: {
+          x: { beginAtZero: true, grid: { color: PALETTE.grid }, ticks: { precision: 0, color: PALETTE.text } },
+          y: { grid: { display: false }, ticks: { color: PALETTE.text } }
+        }
+      }
+    });
   }
 
   /** Updates all charts using freshly processed Supabase data. */
-  render(data) { this.renderMonthly(data.monthly); this.renderCategories(data.categories); this.renderTopProducts(data.topProducts); }
+  render(data) {
+    this.renderMonthly(data.monthly);
+    this.renderCategories(data.categories);
+    this.renderTopProducts(data.topProducts);
+  }
 }
